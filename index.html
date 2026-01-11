@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindGarden | Your Mental Health Micro-Journal</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
+    <style>
+        /* Loading screen */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-logo {
+            font-size: 4rem;
+            color: white;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .loading-text {
+            color: white;
+            font-size: 1.2rem;
+            font-family: 'Nunito', sans-serif;
+            margin-bottom: 30px;
+        }
+        
+        .loading-quote {
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+            text-align: center;
+            max-width: 500px;
+            margin-top: 30px;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Breathing animation guide */
+        .breathing-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: breathe 8s infinite ease-in-out;
+            margin: 20px 0;
+        }
+        
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.5); }
+        }
+        
+        /* Mood colors for dynamic theming */
+        .mood-color-happy { --mood-primary: #4CAF50; --mood-secondary: #E8F5E9; }
+        .mood-color-calm { --mood-primary: #2196F3; --mood-secondary: #E3F2FD; }
+        .mood-color-neutral { --mood-primary: #9E9E9E; --mood-secondary: #F5F5F5; }
+        .mood-color-sad { --mood-primary: #673AB7; --mood-secondary: #EDE7F6; }
+        .mood-color-anxious { --mood-primary: #FF9800; --mood-secondary: #FFF3E0; }
+        .mood-color-angry { --mood-primary: #F44336; --mood-secondary: #FFEBEE; }
+        
+        /* Crisis resources */
+        .crisis-banner {
+            background: linear-gradient(135deg, #FF6B6B 0%, #C44569 100%);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .crisis-banner.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Gratitude animation */
+        .gratitude-flower {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Focus mode for writing */
+        .focus-mode {
+            background: #1a1a2e !important;
+            color: #e6e6e6 !important;
+        }
+        
+        .focus-mode .journal-content {
+            max-width: 700px !important;
+            margin: 0 auto !important;
+        }
+        
+        /* Quick mood check-in */
+        .mood-check-prompt {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .mood-check-prompt.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-logo">
+            <i class="fas fa-seedling"></i>
+        </div>
+        <div class="loading-text">Cultivating your MindGarden...</div>
+        <div class="breathing-circle">
+            <div style="color: white; text-align: center; font-size: 0.8rem;">
+                Breathe<br>with me
+            </div>
+        </div>
+        <div class="loading-quote" id="loadingQuote">
+            "The journey of a thousand miles begins with a single step."
+        </div>
+    </div>
+
+    <!-- Crisis Resources Banner -->
+    <div class="crisis-banner" id="crisisBanner">
+        <i class="fas fa-life-ring"></i>
+        <strong>Need immediate help?</strong>
+        <span id="crisisMessage">You're not alone. Help is available 24/7.</span>
+        <button class="btn-crisis" id="showResourcesBtn">Get Support Now</button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo" id="logo">
+                    <i class="fas fa-seedling"></i>
+                    <h1>MindGarden</h1>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="date-display">
+                        <i class="fas fa-calendar-day"></i>
+                        <span id="currentDate">Monday, October 16</span>
+                    </div>
+                    
+                    <div class="user-greeting">
+                        <span id="userGreeting">Welcome back</span>
+                        <div class="user-mood" id="currentMoodIndicator">
+                            <i class="fas fa-smile"></i>
+                        </div>
+                    </div>
+                    
+                    <button class="menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            <div class="mobile-menu-header">
+                <h3>Navigate</h3>
+                <button class="menu-close" id="mobileMenuClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <ul class="mobile-nav">
+                <li><a href="#" id="mobileHomeLink"><i class="fas fa-home"></i> Today's Journal</a></li>
+                <li><a href="#" id="mobileMoodLink"><i class="fas fa-chart-line"></i> Mood Trends</a></li>
+                <li><a href="#" id="mobileGratitudeLink"><i class="fas fa-heart"></i> Gratitude Log</a></li>
+                <li><a href="#" id="mobileReflectionsLink"><i class="fas fa-book-open"></i> Past Reflections</a></li>
+                <li><a href="#" id="mobileResourcesLink"><i class="fas fa-hands-helping"></i> Wellness Resources</a></li>
+                <li><a href="#" id="mobileSettingsLink"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="mobile-quick-actions">
+                <button class="btn-mood-check" id="mobileMoodCheck">
+                    <i class="fas fa-brain"></i> Quick Mood Check
+                </button>
+                <button class="btn-breathing" id="mobileBreathing">
+                    <i class="fas fa-wind"></i> Breathing Exercise
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Sections -->
+            <div class="dashboard-sections">
+                <!-- Today's Journal (Default) -->
+                <section class="dashboard-section active" id="homeSection">
+                    <div class="welcome-section">
+                        <h2>Welcome to your MindGarden <span id="userName">Friend</span> 🌱</h2>
+                        <p class="welcome-subtitle">How are you feeling today? Take a moment to check in with yourself.</p>
+                    </div>
+                    
+                    <!-- Mood Check-in -->
+                    <div class="mood-check-section">
+                        <h3><i class="fas fa-brain"></i> How's your heart today?</h3>
+                        <div class="mood-options" id="moodOptions">
+                            <div class="mood-option" data-mood="excited">
+                                <div class="mood-emoji">😊</div>
+                                <span>Excited</span>
+                            </div>
+                            <div class="mood-option" data-mood="happy">
+                                <div class="mood-emoji">🙂</div>
+                                <span>Happy</span>
+                            </div>
+                            <div class="mood-option" data-mood="calm">
+                                <div class="mood-emoji">😌</div>
+                                <span>Calm</span>
+                            </div>
+                            <div class="mood-option" data-mood="neutral">
+                                <div class="mood-emoji">😐</div>
+                                <span>Neutral</span>
+                            </div>
+                            <div class="mood-option" data-mood="tired">
+                                <div class="mood-emoji">😴</div>
+                                <span>Tired</span>
+                            </div>
+                            <div class="mood-option" data-mood="sad">
+                                <div class="mood-emoji">😔</div>
+                                <span>Sad</span>
+                            </div>
+                            <div class="mood-option" data-mood="anxious">
+                                <div class="mood-emoji">😰</div>
+                                <span>Anxious</span>
+                            </div>
+                            <div class="mood-option" data-mood="angry">
+                                <div class="mood-emoji">😠</div>
+                                <span>Frustrated</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mood-intensity">
+                            <label>Intensity: <span id="intensityValue">5</span>/10</label>
+                            <input type="range" id="moodIntensity" min="1" max="10" value="5">
+                        </div>
+                        
+                        <div class="mood-tags" id="moodTags">
+                            <span class="mood-tag" data-tag="work">Work</span>
+                            <span class="mood-tag" data-tag="family">Family</span>
+                            <span class="mood-tag" data-tag="friends">Friends</span>
+                            <span class="mood-tag" data-tag="health">Health</span>
+                            <span class="mood-tag" data-tag="weather">Weather</span>
+                            <span class="mood-tag" data-tag="alone-time">Alone Time</span>
+                            <span class="mood-tag" data-tag="creative">Creative</span>
+                            <span class="mood-tag" data-tag="exercise">Exercise</span>
+                        </div>
+                        
+                        <button class="btn-save-mood" id="saveMoodBtn">
+                            <i class="fas fa-seedling"></i> Plant Today's Mood
+                        </button>
+                    </div>
+                    
+                    <!-- Journal Entry -->
+                    <div class="journal-section">
+                        <div class="section-header">
+                            <h3><i class="fas fa-pen-fancy"></i> Today's Reflection</h3>
+                            <div class="journal-controls">
+                                <button class="btn-icon" id="focusModeBtn" title="Focus Mode">
+                                    <i class="fas fa-expand"></i>
+                                </button>
+                                <button class="btn-icon" id="promptBtn" title="Get Writing Prompt">
+                                    <i class="fas fa-lightbulb"></i>
+                                </button>
+                                <button class="btn-icon" id="voiceEntryBtn" title="Voice Entry">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="writing-prompt" id="writingPrompt">
+                            <i class="fas fa-quote-left"></i>
+                            <p id="promptText">What's one small thing you're grateful for today?</p>
+                        </div>
+                        
+                        <div class="journal-editor">
+                            <div class="editor-header">
+                                <input type="text" id="entryTitle" placeholder="Entry Title (Optional)">
+                                <div class="word-count">Words: <span id="wordCount">0</span></div>
+                            </div>
+                            <textarea id="journalEntry" placeholder="Start writing... What's on your mind? No judgment, just reflection. 🌿" rows="10"></textarea>
+                            
+                            <div class="entry-tools">
+                                <div class="tool-group">
+                                    <button class="tool-btn" data-tool="bold" title="Bold">
+                                        <i class="fas fa-bold"></i>
+                                    </button>
+                                    <button class="tool-btn" data-tool="italic" title="Italic">
+                                        <i class="fas fa-italic"></i>
+                                    </button>
+                                    <button class="tool-btn" data-tool="list" title="Bullet List">
+                                        <i class="fas fa-list"></i>
+                                    </button>
+                                </div>
+                                <div class="entry-actions">
+                                    <button class="btn-secondary" id="clearEntryBtn">
+                                        <i class="fas fa-eraser"></i> Clear
+                                    </button>
+                                    <button class="btn-primary" id="saveEntryBtn">
+                                        <i class="fas fa-bookmark"></i> Save Reflection
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Wellness Tools -->
+                    <div class="wellness-tools">
+                        <h3><i class="fas fa-spa"></i> Quick Wellness Tools</h3>
+                        <div class="tools-grid">
+                            <div class="tool-card" id="breathingTool">
+                                <div class="tool-icon">
+                                    <i class="fas fa-wind"></i>
+                                </div>
+                                <h4>Breathing Exercise</h4>
+                                <p>5-minute guided breathing</p>
+                            </div>
+                            <div class="tool-card" id="gratitudeTool">
+                                <div class="tool-icon">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                                <h4>Gratitude Moment</h4>
+                                <p>Note 3 things you appreciate</p>
+                            </div>
+                            <div class="tool-card" id="affirmationTool">
+                                <div class="tool-icon">
+                                    <i class="fas fa-comment-alt"></i>
+                                </div>
+                                <h4>Daily Affirmation</h4>
+                                <p>Get a positive affirmation</p>
+                            </div>
+                            <div class="tool-card" id="soundsTool">
+                                <div class="tool-icon">
+                                    <i class="fas fa-music"></i>
+                                </div>
+                                <h4>Calming Sounds</h4>
+                                <p>Ambient sounds for focus</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Today's Stats -->
+                    <div class="daily-stats">
+                        <h3><i class="fas fa-chart-pie"></i> Today at a Glance</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value" id="streakCount">0</div>
+                                <div class="stat-label">Day Streak</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="monthEntries">0</div>
+                                <div class="stat-label">This Month</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="avgMood">-</div>
+                                <div class="stat-label">Avg. Mood</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalWords">0</div>
+                                <div class="stat-label">Words Written</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mood Trends Section -->
+                <section class="dashboard-section" id="moodSection">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line"></i> Your Mood Trends</h2>
+                        <p>Track your emotional journey over time</p>
+                    </div>
+                    
+                    <div class="timeframe-selector">
+                        <button class="timeframe-btn active" data-timeframe="week">This Week</button>
+                        <button class="timeframe-btn" data-timeframe="month">This Month</button>
+                        <button class="timeframe-btn" data-timeframe="quarter">3 Months</button>
+                        <button class="timeframe-btn" data-timeframe="year">This Year</button>
+                    </div>
+                    
+                    <div class="mood-chart-container">
+                        <div class="chart-header">
+                            <h3>Mood Chart</h3>
+                            <div class="chart-legend" id="moodLegend">
+                                <!-- Legend will be generated here -->
+                            </div>
+                        </div>
+                        <div class="mood-chart" id="moodChart">
+                            <!-- Chart will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="mood-insights">
+                        <h3>Insights & Patterns</h3>
+                        <div class="insights-grid" id="insightsGrid">
+                            <!-- Insights will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="mood-triggers">
+                        <h3>Common Mood Triggers</h3>
+                        <div class="triggers-list" id="triggersList">
+                            <!-- Triggers will be generated here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Gratitude Log Section -->
+                <section class="dashboard-section" id="gratitudeSection">
+                    <div class="section-header">
+                        <h2><i class="fas fa-heart"></i> Gratitude Garden</h2>
+                        <p>Cultivate gratitude, grow happiness</p>
+                    </div>
+                    
+                    <div class="gratitude-entry">
+                        <h3>Today's Gratitude Notes</h3>
+                        <div class="gratitude-prompt">
+                            <i class="fas fa-quote-right"></i>
+                            <p>What are three things you're thankful for today?</p>
+                        </div>
+                        
+                        <div class="gratitude-inputs">
+                            <div class="gratitude-item">
+                                <div class="item-number">1</div>
+                                <input type="text" id="gratitude1" placeholder="I'm grateful for...">
+                                <button class="btn-icon btn-voice" title="Voice input">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                            </div>
+                            <div class="gratitude-item">
+                                <div class="item-number">2</div>
+                                <input type="text" id="gratitude2" placeholder="I appreciate...">
+                                <button class="btn-icon btn-voice" title="Voice input">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                            </div>
+                            <div class="gratitude-item">
+                                <div class="item-number">3</div>
+                                <input type="text" id="gratitude3" placeholder="I'm thankful that...">
+                                <button class="btn-icon btn-voice" title="Voice input">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-primary" id="saveGratitudeBtn">
+                            <i class="fas fa-heart"></i> Add to Gratitude Garden
+                        </button>
+                    </div>
+                    
+                    <div class="gratitude-history">
+                        <h3>Your Gratitude Collection</h3>
+                        <div class="history-filters">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="week">This Week</button>
+                            <button class="filter-btn" data-filter="month">This Month</button>
+                            <button class="filter-btn" data-filter="favorites">Favorites</button>
+                        </div>
+                        
+                        <div class="gratitude-flowers" id="gratitudeFlowers">
+                            <!-- Gratitude items will appear as flowers -->
+                        </div>
+                    </div>
+                    
+                    <div class="gratitude-stats">
+                        <h3>Gratitude Stats</h3>
+                        <div class="stats-cards">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="totalGratitude">0</div>
+                                    <div class="stat-label">Total Gratitude Notes</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-fire"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="gratitudeStreak">0</div>
+                                    <div class="stat-label">Day Streak</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-sun"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="gratitudeImpact">0%</div>
+                                    <div class="stat-label">Mood Improvement</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Past Reflections Section -->
+                <section class="dashboard-section" id="reflectionsSection">
+                    <div class="section-header">
+                        <h2><i class="fas fa-book-open"></i> Your Reflection Archive</h2>
+                        <p>Revisit your journey and growth</p>
+                    </div>
+                    
+                    <div class="reflections-filters">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="reflectionSearch" placeholder="Search reflections...">
+                        </div>
+                        <div class="filter-options">
+                            <select id="moodFilter">
+                                <option value="all">All Moods</option>
+                                <option value="happy">Happy</option>
+                                <option value="calm">Calm</option>
+                                <option value="neutral">Neutral</option>
+                                <option value="sad">Sad</option>
+                                <option value="anxious">Anxious</option>
+                                <option value="angry">Frustrated</option>
+                            </select>
+                            <select id="dateFilter">
+                                <option value="all">All Time</option>
+                                <option value="week">Past Week</option>
+                                <option value="month">Past Month</option>
+                                <option value="quarter">Past 3 Months</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="reflections-grid" id="reflectionsGrid">
+                        <!-- Reflections will be loaded here -->
+                    </div>
+                    
+                    <div class="empty-state" id="emptyReflections">
+                        <div class="empty-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3>No reflections yet</h3>
+                        <p>Your journal is waiting for your thoughts. Start writing today!</p>
+                        <button class="btn-primary" id="startWritingBtn">
+                            <i class="fas fa-pen"></i> Start Your First Entry
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Wellness Resources Section -->
+                <section class="dashboard-section" id="resourcesSection">
+                    <div class="section-header">
+                        <h2><i class="fas fa-hands-helping"></i> Wellness Resources</h2>
+                        <p>Tools and support for your mental health journey</p>
+                    </div>
+                    
+                    <div class="resource-categories">
+                        <div class="category-tabs">
+                            <button class="category-tab active" data-category="breathing">Breathing</button>
+                            <button class="category-tab" data-category="meditation">Meditation</button>
+                            <button class="category-tab" data-category="sleep">Sleep</button>
+                            <button class="category-tab" data-category="anxiety">Anxiety</button>
+                            <button class="category-tab" data-category="motivation">Motivation</button>
+                        </div>
+                        
+                        <div class="resources-container" id="resourcesContainer">
+                            <!-- Resources will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="crisis-resources">
+                        <h3><i class="fas fa-life-ring"></i> Immediate Support</h3>
+                        <div class="crisis-cards">
+                            <div class="crisis-card" id="crisisHotline">
+                                <div class="crisis-icon">
+                                    <i class="fas fa-phone-alt"></i>
+                                </div>
+                                <div class="crisis-content">
+                                    <h4>Crisis Hotline</h4>
+                                    <p>988 Suicide & Crisis Lifeline</p>
+                                    <button class="btn-crisis">Call 988</button>
+                                </div>
+                            </div>
+                            <div class="crisis-card" id="crisisText">
+                                <div class="crisis-icon">
+                                    <i class="fas fa-comment-alt"></i>
+                                </div>
+                                <div class="crisis-content">
+                                    <h4>Crisis Text Line</h4>
+                                    <p>Text HOME to 741741</p>
+                                    <button class="btn-crisis">Text Now</button>
+                                </div>
+                            </div>
+                            <div class="crisis-card" id="crisisChat">
+                                <div class="crisis-icon">
+                                    <i class="fas fa-headset"></i>
+                                </div>
+                                <div class="crisis-content">
+                                    <h4>Online Chat</h4>
+                                    <p>24/7 confidential chat support</p>
+                                    <button class="btn-crisis">Start Chat</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="professional-help">
+                        <h3>Finding Professional Help</h3>
+                        <div class="help-options">
+                            <div class="help-option">
+                                <i class="fas fa-user-md"></i>
+                                <div>
+                                    <h4>Therapist Directory</h4>
+                                    <p>Find licensed therapists in your area</p>
+                                </div>
+                            </div>
+                            <div class="help-option">
+                                <i class="fas fa-video"></i>
+                                <div>
+                                    <h4>Online Therapy</h4>
+                                    <p>Connect with therapists from home</p>
+                                </div>
+                            </div>
+                            <div class="help-option">
+                                <i class="fas fa-users"></i>
+                                <div>
+                                    <h4>Support Groups</h4>
+                                    <p>Find community and shared experiences</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section class="dashboard-section" id="settingsSection">
+                    <div class="section-header">
+                        <h2><i class="fas fa-cog"></i> Settings & Preferences</h2>
+                        <p>Customize your MindGarden experience</p>
+                    </div>
+                    
+                    <div class="settings-container">
+                        <div class="settings-sidebar">
+                            <button class="settings-tab active" data-tab="profile">Profile</button>
+                            <button class="settings-tab" data-tab="notifications">Notifications</button>
+                            <button class="settings-tab" data-tab="privacy">Privacy</button>
+                            <button class="settings-tab" data-tab="appearance">Appearance</button>
+                            <button class="settings-tab" data-tab="data">Your Data</button>
+                            <button class="settings-tab" data-tab="about">About</button>
+                        </div>
+                        
+                        <div class="settings-content">
+                            <!-- Profile Settings -->
+                            <div class="settings-tab-content active" id="profileTab">
+                                <h3>Your Profile</h3>
+                                <div class="form-group">
+                                    <label for="userNameInput">Name</label>
+                                    <input type="text" id="userNameInput" placeholder="How would you like to be called?">
+                                </div>
+                                <div class="form-group">
+                                    <label for="userEmail">Email (Optional)</label>
+                                    <input type="email" id="userEmail" placeholder="For backup and reminders">
+                                </div>
+                                <div class="form-group">
+                                    <label>Preferred Check-in Times</label>
+                                    <div class="time-preferences">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" checked>
+                                            <span>Morning (8-10 AM)</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox">
+                                            <span>Afternoon (1-3 PM)</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" checked>
+                                            <span>Evening (7-9 PM)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <button class="btn-primary" id="saveProfileBtn">Save Profile</button>
+                            </div>
+                            
+                            <!-- Notification Settings -->
+                            <div class="settings-tab-content" id="notificationsTab">
+                                <h3>Notification Preferences</h3>
+                                <div class="notification-settings">
+                                    <label class="switch-label">
+                                        <input type="checkbox" id="dailyReminders" checked>
+                                        <div class="switch">
+                                            <div class="switch-handle"></div>
+                                        </div>
+                                        <div>
+                                            <strong>Daily Journal Reminders</strong>
+                                            <p>Gentle reminders to check in with yourself</p>
+                                        </div>
+                                    </label>
+                                    
+                                    <label class="switch-label">
+                                        <input type="checkbox" id="moodReminders" checked>
+                                        <div class="switch">
+                                            <div class="switch-handle"></div>
+                                        </div>
+                                        <div>
+                                            <strong>Mood Check-ins</strong>
+                                            <p>Periodic prompts to track your mood</p>
+                                        </div>
+                                    </label>
+                                    
+                                    <label class="switch-label">
+                                        <input type="checkbox" id="gratitudeReminders">
+                                        <div class="switch">
+                                            <div class="switch-handle"></div>
+                                        </div>
+                                        <div>
+                                            <strong>Gratitude Prompts</strong>
+                                            <p>Reminders to practice gratitude</p>
+                                        </div>
+                                    </label>
+                                    
+                                    <label class="switch-label">
+                                        <input type="checkbox" id="weeklyInsights" checked>
+                                        <div class="switch">
+                                            <div class="switch-handle"></div>
+                                        </div>
+                                        <div>
+                                            <strong>Weekly Insights</strong>
+                                            <p>Receive your weekly mood patterns</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- More tabs would be implemented similarly -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- Quick Mood Check Prompt -->
+            <div class="mood-check-prompt" id="moodCheckPrompt">
+                <p>How are you feeling right now?</p>
+                <div class="quick-moods">
+                    <span class="quick-mood" data-mood="good">😊 Good</span>
+                    <span class="quick-mood" data-mood="okay">😐 Okay</span>
+                    <span class="quick-mood" data-mood="tough">😔 Tough</span>
+                </div>
+                <button class="btn-icon btn-close-prompt">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" id="bottomHomeLink">
+                <i class="fas fa-home"></i>
+                <span>Today</span>
+            </a>
+            <a href="#" class="nav-item" id="bottomMoodLink">
+                <i class="fas fa-chart-line"></i>
+                <span>Trends</span>
+            </a>
+            <a href="#" class="nav-item" id="bottomGratitudeLink">
+                <i class="fas fa-heart"></i>
+                <span>Gratitude</span>
+            </a>
+            <a href="#" class="nav-item" id="bottomReflectionsLink">
+                <i class="fas fa-book-open"></i>
+                <span>Archive</span>
+            </a>
+            <a href="#" class="nav-item" id="bottomResourcesLink">
+                <i class="fas fa-spa"></i>
+                <span>Wellness</span>
+            </a>
+        </nav>
+
+        <!-- Breathing Exercise Modal -->
+        <div class="modal" id="breathingModal">
+            <div class="modal-content">
+                <button class="modal-close" id="breathingModalClose">&times;</button>
+                <div class="modal-body">
+                    <div class="breathing-exercise">
+                        <h2>Box Breathing Exercise</h2>
+                        <p class="breathing-subtitle">Breathe with me for 1 minute to reduce stress</p>
+                        
+                        <div class="breathing-visual">
+                            <div class="breathing-circle-large" id="breathingCircle">
+                                <div class="breathing-text" id="breathingText">
+                                    Breathe In
+                                </div>
+                                <div class="breathing-timer" id="breathingTimer">
+                                    4
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="breathing-steps">
+                            <div class="step active">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Breathe In</h4>
+                                    <p>4 seconds through your nose</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Hold</h4>
+                                    <p>4 seconds</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Breathe Out</h4>
+                                    <p>4 seconds through your mouth</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Hold</h4>
+                                    <p>4 seconds</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="breathing-controls">
+                            <button class="btn-secondary" id="pauseBreathingBtn">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button class="btn-primary" id="startBreathingBtn">
+                                <i class="fas fa-play"></i> Start Session
+                            </button>
+                            <select id="breathingDuration">
+                                <option value="1">1 minute</option>
+                                <option value="3" selected>3 minutes</option>
+                                <option value="5">5 minutes</option>
+                                <option value="10">10 minutes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Affirmation Modal -->
+        <div class="modal" id="affirmationModal">
+            <div class="modal-content">
+                <button class="modal-close" id="affirmationModalClose">&times;</button>
+                <div class="modal-body">
+                    <div class="affirmation-card">
+                        <div class="affirmation-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h2 id="affirmationText">You are doing your best, and that is enough.</h2>
+                        <p class="affirmation-note">Take a deep breath and let this sink in.</p>
+                        <div class="affirmation-actions">
+                            <button class="btn-secondary" id="newAffirmationBtn">
+                                <i class="fas fa-redo"></i> New Affirmation
+                            </button>
+                            <button class="btn-primary" id="saveAffirmationBtn">
+                                <i class="fas fa-bookmark"></i> Save This
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gratitude Success Modal -->
+        <div class="modal" id="gratitudeSuccessModal">
+            <div class="modal-content">
+                <button class="modal-close" id="gratitudeModalClose">&times;</button>
+                <div class="modal-body">
+                    <div class="success-animation">
+                        <div class="flower-animation">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <h2>Added to Your Garden! 🌸</h2>
+                        <p>Your gratitude has been planted. Watch it grow over time.</p>
+                        <button class="btn-primary" id="viewGardenBtn">
+                            <i class="fas fa-heart"></i> Visit Your Garden
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div class="toast" id="notificationToast">
+            <div class="toast-content">
+                <i class="fas fa-check-circle"></i>
+                <span id="toastMessage">Entry saved successfully</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="home.js"></script>
+</body>
+</html>
